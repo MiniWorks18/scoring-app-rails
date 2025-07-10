@@ -24,11 +24,13 @@ A simple Rails application for tracking player scores with real-time updates and
 ## Models
 
 ### Player
+
 - `name`: String (required, unique)
 - `score`: Integer (default: 0, must be >= 0)
 - Has many score histories
 
 ### ScoreHistory
+
 - `player_id`: Foreign key to Player
 - `score_change`: Integer (can be positive or negative)
 - `previous_score`: Integer
@@ -47,17 +49,20 @@ A simple Rails application for tracking player scores with real-time updates and
 ### Installation
 
 1. Clone the repository:
+
 ```bash
 git clone <repository-url>
 cd hello_world
 ```
 
 2. Install dependencies:
+
 ```bash
 bundle install
 ```
 
 3. Set up the database:
+
 ```bash
 rails db:create
 rails db:migrate
@@ -65,6 +70,7 @@ rails db:seed
 ```
 
 4. Start the development server:
+
 ```bash
 rails server
 ```
@@ -74,40 +80,48 @@ rails server
 ## Usage
 
 ### Adding Players
+
 1. Click the "+" button in the top right
 2. Enter a unique player name
 3. Optionally set an initial score (defaults to 0)
 4. Click "Add Player"
 
 ### Updating Scores
+
 1. Click on any player's name/score
 2. Use the increment/decrement buttons or quick action buttons
 3. Click "Apply" to save changes
 4. All score changes are automatically tracked in history
 
 ### Viewing Score History
+
 1. Open the score update modal for any player
 2. Click "Show History"
 3. View all score changes with timestamps and descriptions
 
 ### Deleting Players
+
 - Click the "Delete" button next to any player
 - This will remove the player and all their score history
 
 ## Development
 
 ### Running Tests
+
 ```bash
 rails test
 ```
 
 ### Code Style
+
 The project uses Rubocop with Rails Omakase configuration:
+
 ```bash
 bundle exec rubocop
 ```
 
 ### Security Scanning
+
 ```bash
 bundle exec brakeman
 ```
@@ -141,10 +155,12 @@ app/
 ## Stimulus Controllers
 
 ### AddPlayerController
+
 - Handles auto-capitalization of player names
 - Provides real-time input validation feedback
 
 ### HelloController
+
 - Test controller to verify Stimulus is working correctly
 
 ## Deployment
