@@ -1,0 +1,196 @@
+<div class="flex justify-between items-center mb-4">
+    <h1 class="text-2xl font-bold">
+        <% if @leading_player %>
+        Leader: <%= @leading_player.name %> (<%= @leading_player.score %>)
+        <% else %>
+        No players yet
+        <% end %>
+    </h1>
+    <button onclick="document.getElementById('addPlayerModal').classList.remove('hidden')" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
+        +
+    </button>
+</div>
+
+<!-- Stimulus Test -->
+<div data-controller="hello" class="bg-yellow-100 p-2 mb-4 rounded">
+    This should say "Hello World!" if Stimulus is working
+</div>
+
+<div class="max-h-96 overflow-y-auto border rounded p-4 bg-white">
+    <% if @players.any? %>
+    <% @players.each do |player| %>
+    <div class="border-b py-2 flex justify-between items-center">
+        <span class="font-semibold cursor-pointer hover:text-blue-600" onclick="openScoreModal(<%= player.id %>, '<%= player.name %>', <%= player.score %>)">
+            <%= player.name %>: <%= player.score %>
+        </span>
+        <%= button_to 'Delete', delete_player_path(player), method: :delete, data: {turbo: false}, class: "bg-red-500 text-white px-2 py-1 rounded hover:bg-red-600" %>
+    </div>
+    <% end %>
+    <% else %>
+    <p>No players added yet.</p>
+    <% end %>
+</div>
+
+<!-- Modal for adding a player -->
+<div id="addPlayerModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center">
+    <div class="bg-white p-6 rounded shadow-lg w-96" data-controller="add-player">
+        <h2 class="text-xl font-bold mb-4">Add New Player</h2>
+        <%= form_with url: create_player_path, model: @player, local: true do |form| %>
+        <div class="mb-4">
+            <%= form.label :name, class: "block text-sm font-medium text-gray-700" %>
+            <%= form.text_field :name, 
+                data: { 
+                  "add-player-target": "nameField",
+                  action: "input->add-player#nameChanged"
+                }, 
+                class: "mt-1 block w-full border rounded px-3 py-2" %>
+        </div>
+        <div class="mb-4">
+            <%= form.label :score, class: "block text-sm font-medium text-gray-700" %>
+            <%= form.number_field :score, value: 0, min: 0, class: "mt-1 block w-full border rounded px-3 py-2" %>
+        </div>
+        <div class="flex justify-end">
+            <%= form.submit "Add Player", class: "bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600" %>
+            <button type="button" onclick="document.getElementById('addPlayerModal').classList.add('hidden')" class="ml-2 bg-gray-300 text-gray-700 px-4 py-2 rounded hover:bg-gray-400">
+                Cancel
+            </button>
+        </div>
+        <% end %>
+    </div>
+</div>
+
+<!-- Modal for updating player score -->
+<div id="scoreModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center">
+    <div class="bg-white p-6 rounded shadow-lg w-96">
+        <h2 class="text-xl font-bold mb-4">Update Score for <span id="playerName"></span></h2>
+        <form id="scoreForm" method="post">
+            <input type="hidden" name="_method" value="patch">
+            <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Additional Score</label>
+                <div class="flex items-center justify-center mb-4">
+                    <button type="button" onclick="decrementScore()" class="bg-gray-300 text-gray-700 px-3 py-2 rounded-l hover:bg-gray-400">-</button>
+                    <input type="number" id="additionalScore" name="additional_score" value="0" class="w-20 text-center border-t border-b py-2">
+                    <button type="button" onclick="incrementScore()" class="bg-gray-300 text-gray-700 px-3 py-2 rounded-r hover:bg-gray-400">+</button>
+                </div>
+
+                <div class="grid grid-cols-4 gap-2 mb-4">
+                    <button type="button" onclick="addToScore(-10)" class="bg-red-200 text-red-800 px-3 py-2 rounded hover:bg-red-300">-10</button>
+                    <button type="button" onclick="addToScore(-5)" class="bg-red-100 text-red-700 px-3 py-2 rounded hover:bg-red-200">-5</button>
+                    <button type="button" onclick="addToScore(5)" class="bg-green-100 text-green-700 px-3 py-2 rounded hover:bg-green-200">+5</button>
+                    <button type="button" onclick="addToScore(10)" class="bg-green-200 text-green-800 px-3 py-2 rounded hover:bg-green-300">+10</button>
+                </div>
+            </div>
+
+            <div class="flex justify-between">
+                <button type="button" onclick="showScoreHistory()" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">Show History</button>
+                <div>
+                    <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">Apply</button>
+                    <button type="button" onclick="closeScoreModal()" class="ml-2 bg-gray-300 text-gray-700 px-4 py-2 rounded hover:bg-gray-400">Cancel</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal for viewing score history -->
+<div id="historyModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center">
+    <div class="bg-white p-6 rounded shadow-lg w-96 max-h-96">
+        <h2 class="text-xl font-bold mb-4">Score History for <span id="historyPlayerName"></span></h2>
+        <div class="mb-4">
+            <p class="text-sm text-gray-600">Current Score: <span id="historyCurrentScore" class="font-semibold"></span></p>
+        </div>
+
+        <div id="historyContent" class="max-h-64 overflow-y-auto border rounded p-3 bg-gray-50">
+            <!-- History items will be loaded here -->
+        </div>
+
+        <div class="flex justify-end mt-4">
+            <button type="button" onclick="closeHistoryModal()" class="bg-gray-300 text-gray-700 px-4 py-2 rounded hover:bg-gray-400">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // Wrap everything in an IIFE to prevent global variable conflicts
+        let currentPlayerId = null;
+
+        // Make functions global so onclick handlers can access them
+        window.openScoreModal = function(playerId, playerName, currentScore) {
+            currentPlayerId = playerId;
+            document.getElementById('playerName').textContent = playerName;
+            document.getElementById('additionalScore').value = 0;
+            document.getElementById('scoreForm').action = `/players/${playerId}/update_score`;
+            document.getElementById('scoreModal').classList.remove('hidden');
+        }
+
+        window.closeScoreModal = function() {
+            document.getElementById('scoreModal').classList.add('hidden');
+            currentPlayerId = null;
+        }
+
+        window.incrementScore = function() {
+            const input = document.getElementById('additionalScore');
+            input.value = parseInt(input.value) + 1;
+        }
+
+        window.decrementScore = function() {
+            const input = document.getElementById('additionalScore');
+            input.value = parseInt(input.value) - 1;
+        }
+
+        window.addToScore = function(amount) {
+            const input = document.getElementById('additionalScore');
+            input.value = parseInt(input.value) + amount;
+        }
+
+        window.showScoreHistory = function() {
+            if (!currentPlayerId) return;
+
+            fetch(`/players/${currentPlayerId}/score_history`)
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('historyPlayerName').textContent = data.player_name;
+                    document.getElementById('historyCurrentScore').textContent = data.current_score;
+
+                    const historyContent = document.getElementById('historyContent');
+                    if (data.history.length === 0) {
+                        historyContent.innerHTML = '<p class="text-gray-500 text-center">No score history yet.</p>';
+                    } else {
+                        historyContent.innerHTML = data.history.map(item => `
+                        <div class="border-b py-2 last:border-b-0">
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm font-medium">${item.description}</span>
+                                <span class="text-sm ${item.score_change >= 0 ? 'text-green-600' : 'text-red-600'}">
+                                    ${item.score_change >= 0 ? '+' : ''}${item.score_change}
+                                </span>
+                            </div>
+                            <div class="text-xs text-gray-500 mt-1">
+                                ${item.previous_score} → ${item.new_score} • ${item.created_at}
+                            </div>
+                        </div>
+                    `).join('');
+                    }
+
+                    document.getElementById('historyModal').classList.remove('hidden');
+                })
+                .catch(error => {
+                    console.error('Error fetching score history:', error);
+                    alert('Failed to load score history');
+                });
+        }
+
+        window.closeHistoryModal = function() {
+            document.getElementById('historyModal').classList.add('hidden');
+        }
+    })();
+</script>
+
+<% if notice %>
+<p class="text-green-500 mt-4"><%= notice %></p>
+<% end %>
+<% if alert %>
+<p class="text-red-500 mt-4"><%= alert %></p>
+<% end %>

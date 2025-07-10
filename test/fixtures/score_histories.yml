@@ -1,0 +1,15 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  player: one
+  score_change: 1
+  previous_score: 1
+  new_score: 1
+  description: MyString
+
+two:
+  player: two
+  score_change: 1
+  previous_score: 1
+  new_score: 1
+  description: MyString

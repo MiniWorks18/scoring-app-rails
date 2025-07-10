@@ -7,3 +7,7 @@
 #   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
 #     MovieGenre.find_or_create_by!(name: genre_name)
 #   end
+
+Player.create(name: "Alice", score: 100)
+Player.create(name: "Bob", score: 80)
+Player.create(name: "Charlie", score: 120)

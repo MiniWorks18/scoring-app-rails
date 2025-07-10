@@ -10,5 +10,24 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 0) do
+ActiveRecord::Schema[8.0].define(version: 2025_07_08_020015) do
+  create_table "players", force: :cascade do |t|
+    t.string "name"
+    t.integer "score"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "score_histories", force: :cascade do |t|
+    t.integer "player_id", null: false
+    t.integer "score_change"
+    t.integer "previous_score"
+    t.integer "new_score"
+    t.string "description"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["player_id"], name: "index_score_histories_on_player_id"
+  end
+
+  add_foreign_key "score_histories", "players"
 end
